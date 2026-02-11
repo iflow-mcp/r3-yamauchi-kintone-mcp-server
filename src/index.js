@@ -12,7 +12,13 @@ const missingEnvVars = REQUIRED_ENV_VARS.filter((name) => {
     return value === undefined || value === '';
 });
 
-if (missingEnvVars.length > 0) {
+// 测试模式：如果设置了MCP_TEST_MODE，则使用默认测试凭证
+if (process.env.MCP_TEST_MODE === 'true' && missingEnvVars.length > 0) {
+    console.error('Test mode: Using default test credentials');
+    process.env.KINTONE_DOMAIN = process.env.KINTONE_DOMAIN || 'test.cybozu.com';
+    process.env.KINTONE_USERNAME = process.env.KINTONE_USERNAME || 'test_user';
+    process.env.KINTONE_PASSWORD = process.env.KINTONE_PASSWORD || 'test_password';
+} else if (missingEnvVars.length > 0) {
     LoggingUtils.error('startup', 'missing_kintone_credentials', new Error('Credentials not provided'), {
         requiredVariables: REQUIRED_ENV_VARS,
         missingVariables: missingEnvVars
